@@ -1,21 +1,31 @@
 import Gio from 'gi://Gio';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-// Window title/wm_class substrings (lowercase) that count as "a VM window".
-const VM_PATTERNS = ['qemu', 'virt-manager', 'virtualbox', 'virt-viewer'];
+// The documented GNOME default. Used as a safe fallback if the value we
+// read back at enable() time looks already-suppressed (e.g. GNOME Shell
+// crashed or was killed while we'd disabled it on a previous run).
+const DEFAULT_OVERLAY_KEY = 'Super_L';
+
+// wm_class substrings (lowercase) that identify a VM viewer window.
+// wm_class is the app's own identity string, not user-controlled text, so
+// unlike a window title it can't be spoofed by e.g. a browser tab about
+// QEMU. Matching only on wm_class avoids that false-positive class of bug.
+const VM_PATTERNS = ['qemu', 'virt-manager', 'virt-viewer', 'virtualbox'];
 
 function isVmWindow(win) {
     if (!win)
         return false;
-    const title = (win.get_title() || '').toLowerCase();
     const wmClass = (win.get_wm_class() || '').toLowerCase();
-    return VM_PATTERNS.some(p => title.includes(p) || wmClass.includes(p));
+    const wmClassInstance = (win.get_wm_class_instance() || '').toLowerCase();
+    return VM_PATTERNS.some(p => wmClass.includes(p) || wmClassInstance.includes(p));
 }
 
 export default class VmSuperkeyExtension extends Extension {
     enable() {
         this._settings = new Gio.Settings({schema: 'org.gnome.mutter'});
-        this._originalOverlayKey = this._settings.get_string('overlay-key');
+
+        const current = this._settings.get_string('overlay-key');
+        this._originalOverlayKey = current !== '' ? current : DEFAULT_OVERLAY_KEY;
         this._suppressed = false;
 
         this._signalId = global.display.connect(
