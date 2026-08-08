@@ -1,0 +1,8 @@
+{
+  "uuid": "vm-superkey@cjpsms.github",
+  "name": "VM Super Key Passthrough",
+  "description": "Disables the host's Super-key Activities-overview binding while a QEMU (or other VM viewer) window is focused, and restores it the moment focus moves away. Fixes SUPER-based guest shortcuts being intercepted by GNOME instead of reaching the VM.",
+  "shell-version": ["45", "46", "47", "48"],
+  "url": "https://github.com/cjpsms/vm-superkey",
+  "version-name": "1.0"
+}
